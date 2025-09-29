@@ -1,0 +1,31 @@
+import csv
+from datetime import datetime
+
+INPUT_FILE = "dc5 eve updated.txt"
+OUTPUT_FILE = "dc5_eve_cleaned.csv"
+
+rows = []
+
+with open(INPUT_FILE, encoding="utf-8") as f:
+    for line in f:
+        parts = line.strip().split()
+        if not parts or len(parts) < 2:
+            continue
+        # Date is first 4 tokens: e.g. Thu, Nov 9, 2023
+        date_str = " ".join(parts[0:4]).rstrip(",")
+        # Convert to YYYY-MM-DD
+        date = datetime.strptime(date_str, "%a, %b %d, %Y").strftime("%Y-%m-%d")
+        # The last token is the combo digits separated by "-"
+        digits_str = parts[-1]
+        digits = [int(x) for x in digits_str.split("-")]
+        number = "".join(str(x) for x in digits)
+        s = sum(digits)
+        even_sum = (s % 2 == 0)
+        rows.append([date, number, digits, s, even_sum])
+
+with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as out:
+    writer = csv.writer(out)
+    writer.writerow(["Date", "Number", "Digits", "Sum", "EvenSum"])
+    writer.writerows(rows)
+
+print(f"✅ Created {OUTPUT_FILE} with {len(rows)} rows")
